@@ -84,6 +84,11 @@
   .btns button { flex: 1; font-family: inherit; font-size: 18px; font-weight: 900; border: 0; border-radius: 14px; padding: 13px 4px; cursor: pointer; }
   #again { background: #ffcf33; color: #1b2740; box-shadow: 0 4px 0 #c99a00; }
   #share { background: #1b2740; color: #fff; box-shadow: 0 4px 0 #000; flex: .7; }
+  /* ほかのゲーム（入口サイト）と作者のXへの小さなリンク */
+  .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 12px; }
+  #title .links { margin-top: 30px; }
+  .more-games { font-size: 13px; font-weight: 700; color: #1b2740; text-decoration: none; padding: 8px 16px; border: 2px solid #ffcf33; border-radius: 999px; background: #fff; text-shadow: none; }
+  .author-x { font-size: 13px; font-weight: 700; color: #56607a; text-decoration: none; padding: 8px 16px; border: 1px solid #d8dce8; border-radius: 999px; }
 </style>
 </head>
 <body>
@@ -105,6 +110,7 @@
   <p>カーソル（指）の方へ飛ぶ</p>
   <p>物の<span style="color:#ffe14d">スレスレ</span>を通るほど 速く・高得点</p>
   <div class="go">クリック / タップ で投げる</div>
+  <div class="links"><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
 </div>
 <div id="result" class="panel">
   <div id="card">
@@ -119,13 +125,17 @@
     <div id="rRank"></div>
     <div id="rBest"></div>
     <div class="btns"><button id="again">もう一回</button><button id="share">X でシェア</button></div>
+    <div class="links">
+      <a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
+      <a class="author-x" href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
+    </div>
   </div>
 </div>
 <button id="mute">音 ON</button>
 
 <script src="three.min.js"></script>
 <!-- scenes.js を変えたら、下の ?v= の数字も変える（スマホが古い scenes.js を覚えていると、新しい本体と合わずに止まるため） -->
-<script src="scenes.js?v=20261203c"></script>
+<script src="scenes.js?v=20261206a"></script>
 <script>
 'use strict';
 // ============================================================
@@ -137,6 +147,8 @@ const C = CFG;
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // 結果カードの上をさわっても、やり直しにならないようにする
 const inCard = (e) => !!(e.target && e.target.closest && e.target.closest('#card'));
+// 小さなリンク（ほかのゲーム・作者のX）を押しても、ゲームが始まらないようにする
+const inLink = (e) => !!(e.target && e.target.closest && e.target.closest('.links'));
 const $ = (id) => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
@@ -795,7 +807,7 @@ function say(text, side, cheer) {
 const inSecret = () => !!(S.curSec && S.curSec.kind === 'principal');
 const gm = () => (S.goldT > 0 ? C.goldMult : 1) * (inSecret() ? C.secretMult : 1);   // 金の折り紙・裏ステージの間の倍率
 // 屋上の出口の近くだけ、ふだんより高く上がれる（かべの上をこえるため）
-function climbUp(sec) { const c = C[sec.kind]; return c.climb ? clamp(1 - (P.z - sec.z1) / c.climb, 0, 1) * c.climbH : 0; }
+function climbUp(sec) { const c = C[sec.kind]; return c.climb ? clamp((c.climb - (P.z - sec.z1)) / (c.climb - c.climbFull), 0, 1) * c.climbH : 0; }
 // 裏ステージに入る：先に作ってあった次の場所を消して、校長室につなぎ直す
 let whiteA = 0;
 function enterSecret(sec) {
@@ -950,9 +962,11 @@ function update(dtReal) {
     S.speed = (Math.min(C.speedMax, C.speed0 + S.dist * C.speedPerM) + S.boost) * (0.4 + 0.6 * ramp) * (sec.kind === 'principal' ? C.secretSpeed : 1);
     // 左右・上下
     const kk = Math.min(1, dt * C.response);
-    P.vx += (input.ax * C.moveX - P.vx) * kk; P.vy += (input.ay * C.moveY - P.vy) * kk;
+    P.vx += (input.ax * C.moveX - P.vx) * kk; const cu = climbUp(sec);   // 屋上の出口の近く：上へは速く動ける。マウスは画面の上の方に置けば「上いっぱい」
+    if (cu > 0 && !input.bot && !input.touch && input.hasMouse && input.my > 0.45) input.ay = 1;
+    P.vy += (input.ay * (cu > 0 && input.ay > 0 ? C[sec.kind].climbSp : C.moveY) - P.vy) * kk;
     P.x = clamp(P.x + P.vx * dt, sec.cx - sec.halfW + 0.22, sec.cx + sec.halfW - 0.22);
-    P.y = clamp(P.y + P.vy * dt, 0.22, sec.H - 0.18 + climbUp(sec));
+    P.y = clamp(P.y + P.vy * dt, 0.22, sec.H - 0.18 + cu);
     updateEnts(dt);
     // 前へ（すり抜けないよう細かく刻む）
     const total = S.speed * dt, n = Math.max(1, Math.ceil(total / 0.1));
@@ -1044,9 +1058,9 @@ addEventListener('touchend', () => { touchAt = performance.now(); }, true);
 const fakeMouse = () => performance.now() - touchAt < 1500;
 addEventListener('mousemove', (e) => { if (fakeMouse()) return; input.hasMouse = true; input.mx = (e.clientX / innerWidth) * 2 - 1; input.my = -((e.clientY / innerHeight) * 2 - 1); });
 function press() { if (S.state === 'title') start(); else if (S.state === 'result' && performance.now() - S.resT > 350) start(); }
-addEventListener('mousedown', (e) => { if (!fakeMouse() && e.target.tagName !== 'BUTTON' && !inCard(e)) press(); });
+addEventListener('mousedown', (e) => { if (!fakeMouse() && e.target.tagName !== 'BUTTON' && !inCard(e) && !inLink(e)) press(); });
 addEventListener('touchstart', (e) => {
-  if (e.target.tagName === 'BUTTON' || inCard(e)) return; e.preventDefault(); input.hasMouse = false;
+  if (e.target.tagName === 'BUTTON' || inCard(e) || inLink(e)) return; e.preventDefault(); input.hasMouse = false;
   const t = e.changedTouches[0];
   if (S.state !== 'play') { press(); }
   input.touch = { id: t.identifier, x0: t.clientX, y0: t.clientY, dx: 0, dy: 0 };
@@ -1063,7 +1077,7 @@ addEventListener('touchmove', (e) => {
 function touchEnd(e) { if (!input.touch) return; for (const t of e.changedTouches) if (t.identifier === input.touch.id) { input.touch = null; $('stick').style.display = 'none'; } }
 addEventListener('touchend', touchEnd); addEventListener('touchcancel', touchEnd);
 addEventListener('touchend', () => { if (AC && AC.state !== 'running') AC.resume(); });
-addEventListener('keydown', (e) => { input.keys[e.key] = true; if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); press(); } });
+addEventListener('keydown', (e) => { input.keys[e.key] = true; if ((e.key === ' ' || e.key === 'Enter') && !inLink(e)) { e.preventDefault(); press(); } });
 addEventListener('keyup', (e) => { input.keys[e.key] = false; });
 $('again').onclick = () => { if (fakeMouse()) input.hasMouse = false; start(); };
 $('share').onclick = () => {

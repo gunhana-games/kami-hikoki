@@ -62,6 +62,10 @@
   #stick i { position: absolute; left: 50%; top: 50%; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; background: rgba(255,255,255,.85); }
   #mute { position: fixed; right: 12px; bottom: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(27,39,64,.55);
           color: #fff; font-size: 13px; font-weight: 800; font-family: inherit; z-index: 5; }
+  #sens { position: fixed; right: 64px; bottom: 12px; height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: rgba(27,39,64,.55);
+          color: #fff; font-size: 13px; font-weight: 800; font-family: inherit; z-index: 5; white-space: nowrap; }
+  #hud[style*="block"] ~ #sens { display: none; }   /* 飛んでいる間は、まちがって押さないようにかくす */
+  #result[style*="flex"] ~ #sens { right: 12px; top: 12px; bottom: auto; }   /* 結果画面では、カードと重ならない右上に出す */
   .panel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
   #title h1 { font-size: clamp(40px, 9vw, 76px); margin: 0 0 6px; line-height: 1.05; font-weight: 900; }
   #title h1 em { font-style: normal; color: #ffe14d; }
@@ -131,11 +135,12 @@
     </div>
   </div>
 </div>
+<button id="sens">感度 ふつう</button>
 <button id="mute">音 ON</button>
 
 <script src="three.min.js"></script>
 <!-- scenes.js を変えたら、下の ?v= の数字も変える（スマホが古い scenes.js を覚えていると、新しい本体と合わずに止まるため） -->
-<script src="scenes.js?v=20261206a"></script>
+<script src="scenes.js?v=20261216a"></script>
 <script>
 'use strict';
 // ============================================================
@@ -766,6 +771,8 @@ function spawnBits(x, y, z) {
 // ---------- ゲームの状態 ----------
 const S = { state: 'title' };
 const P = { x: 0, y: 1.6, z: 0, vx: 0, vy: 0 };
+// 感度の段階（0 ひくい / 1 ふつう / 2 たかい）。前に選んだものがあれば、それを使う
+let sens = (() => { const v = store.get('kami-hikoki-sens'), n = v === null ? C.sensDefault : +v; return n >= 0 && n < C.sens.length ? Math.floor(n) : C.sensDefault; })();
 const input = { ax: 0, ay: 0, mx: 0, my: 0, hasMouse: false, touch: null, keys: {}, bot: false };
 let slow = 0, freeze = 0, fovKick = 0, shake = 0, flashA = 0, tGlobal = 0, hintT = 0;
 let best = +(store.get('kami-hikoki-best') || 0);
@@ -933,10 +940,10 @@ function readInput() {
   if (input.bot) return;
   const k = input.keys; let kx = (k.ArrowRight || k.d ? 1 : 0) - (k.ArrowLeft || k.a ? 1 : 0), ky = (k.ArrowUp || k.w ? 1 : 0) - (k.ArrowDown || k.s ? 1 : 0);
   if (kx || ky) { input.ax = kx; input.ay = ky; return; }
-  if (input.touch) { input.ax = clamp(input.touch.dx / 55, -1, 1); input.ay = clamp(-input.touch.dy / 55, -1, 1); return; }
+  if (input.touch) { const r = C.sens[sens].touch; input.ax = clamp(input.touch.dx / r, -1, 1); input.ay = clamp(-input.touch.dy / r, -1, 1); return; }
   if (input.hasMouse) {
     v3.set(P.x, P.y, P.z).project(camera);
-    input.ax = clamp((input.mx - v3.x) * 3.2 * camera.aspect, -1, 1); input.ay = clamp((input.my - v3.y) * 3.2, -1, 1); return;
+    const m = C.sens[sens].mouse; input.ax = clamp((input.mx - v3.x) * m * camera.aspect, -1, 1); input.ay = clamp((input.my - v3.y) * m, -1, 1); return;
   }
   input.ax = 0; input.ay = 0;
 }
@@ -1147,6 +1154,10 @@ function audioTick(dt) {
 function setMute() { $('mute').textContent = muted ? '音 OFF' : '音 ON'; if (master) master.gain.value = muted ? 0 : 0.5; }
 $('mute').onclick = (e) => { e.stopPropagation(); muted = !muted; store.set('kami-hikoki-mute', muted ? '1' : '0'); audioInit(); setMute(); };
 setMute();
+// 感度：押すたびに ひくい → ふつう → たかい と切りかわる。選んだものは覚えておく
+function setSens() { $('sens').textContent = '感度 ' + C.sens[sens].name; }
+$('sens').onclick = (e) => { e.stopPropagation(); sens = (sens + 1) % C.sens.length; store.set('kami-hikoki-sens', sens); setSens(); };
+setSens();
 
 // ---------- はじまり ----------
 resetWorld(); S.curSec = sections[0];

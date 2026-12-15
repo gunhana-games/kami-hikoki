@@ -19,9 +19,9 @@ const CFG = {
   // 感度（右下のボタンで切りかえる）。touch＝指を何ピクセル動かすと「いっぱい」に曲がるか（小さいほど敏感）
   // mouse＝カーソルとヒコーキのはなれ具合にかける倍率（大きいほど敏感）
   sens: [
-    { name: 'ひくい', touch: 85, mouse: 2.2 },
+    { name: 'ひくい', touch: 120, mouse: 1.6 },
     { name: 'ふつう', touch: 55, mouse: 3.2 },
-    { name: 'たかい', touch: 34, mouse: 4.8 },
+    { name: 'たかい', touch: 44, mouse: 3.9 },
   ],
   sensDefault: 1,    // 最初の感度（上の何番目か。0から数える）
 

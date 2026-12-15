@@ -140,7 +140,7 @@
 
 <script src="three.min.js"></script>
 <!-- scenes.js を変えたら、下の ?v= の数字も変える（スマホが古い scenes.js を覚えていると、新しい本体と合わずに止まるため） -->
-<script src="scenes.js?v=20261216a"></script>
+<script src="scenes.js?v=20261216b"></script>
 <script>
 'use strict';
 // ============================================================
@@ -971,6 +971,8 @@ function update(dtReal) {
     const kk = Math.min(1, dt * C.response);
     P.vx += (input.ax * C.moveX - P.vx) * kk; const cu = climbUp(sec);   // 屋上の出口の近く：上へは速く動ける。マウスは画面の上の方に置けば「上いっぱい」
     if (cu > 0 && !input.bot && !input.touch && input.hasMouse && input.my > 0.45) input.ay = 1;
+    // 指は、感度「ひくい」でもかべをこえられるように、ここで上へ行く時だけ「ふつう」と同じ強さにする
+    if (cu > 0 && !input.bot && input.touch && input.ay > 0) input.ay = Math.max(input.ay, clamp(-input.touch.dy / C.sens[C.sensDefault].touch, -1, 1));
     P.vy += (input.ay * (cu > 0 && input.ay > 0 ? C[sec.kind].climbSp : C.moveY) - P.vy) * kk;
     P.x = clamp(P.x + P.vx * dt, sec.cx - sec.halfW + 0.22, sec.cx + sec.halfW - 0.22);
     P.y = clamp(P.y + P.vy * dt, 0.22, sec.H - 0.18 + cu);

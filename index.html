@@ -65,7 +65,7 @@
   #sens { position: fixed; right: 64px; bottom: 12px; height: 44px; padding: 0 14px; border-radius: 22px; border: 0; background: rgba(27,39,64,.55);
           color: #fff; font-size: 13px; font-weight: 800; font-family: inherit; z-index: 5; white-space: nowrap; }
   #hud[style*="block"] ~ #sens { display: none; }   /* 飛んでいる間は、まちがって押さないようにかくす */
-  #result[style*="flex"] ~ #sens { right: 12px; top: 12px; bottom: auto; }   /* 結果画面では、カードと重ならない右上に出す */
+  .links #sens { position: static; height: auto; padding: 8px 16px; color: #56607a; font-weight: 700; background: #fff; border: 1px solid #d8dce8; border-radius: 999px; cursor: pointer; }   /* 結果画面では、カードの中に置く */
   .panel { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; }
   #title h1 { font-size: clamp(40px, 9vw, 76px); margin: 0 0 6px; line-height: 1.05; font-weight: 900; }
   #title h1 em { font-style: normal; color: #ffe14d; }
@@ -94,7 +94,33 @@
   .more-games { font-size: 13px; font-weight: 700; color: #1b2740; text-decoration: none; padding: 8px 16px; border: 2px solid #ffcf33; border-radius: 999px; background: #fff; text-shadow: none; }
   .author-x { font-size: 13px; font-weight: 700; color: #56607a; text-decoration: none; padding: 8px 16px; border: 1px solid #d8dce8; border-radius: 999px; }
   /* 応援欄が増えた分、画面に収まらないときはスクロールできるように */
-  #result { overflow-y: auto; justify-content: safe flex-end; }
+  #result { overflow-y: auto; justify-content: safe flex-end; padding: 16px 10px 64px; }
+  #title { overflow-y: auto; justify-content: safe center; }
+  #title, #result { touch-action: pan-y; }
+  #title:has(.gh-mem-box:not([hidden])) { padding-bottom: 64px; }   /* 合言葉の欄を開いている間は、右下のボタンと重ならないようにする */
+  #title:has(.gh-mem-box:not([hidden])) ~ #sens { display: none; }
+  input { user-select: text; -webkit-user-select: text; touch-action: auto; }
+  /* 場所とヒコーキをえらぶ所（主役の「投げる」より控えめに） */
+  #sub { margin-top: 20px; text-shadow: none; }
+  #title #sub .links { margin-top: 12px; }
+  .prow { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+  .prow button { position: relative; font-family: inherit; font-size: 13px; font-weight: 800; color: #1b2740; background: rgba(255,255,255,.82); border: 2px solid transparent; border-radius: 12px; padding: 7px 11px; cursor: pointer; white-space: nowrap; }
+  .prow button.on { background: #fff; border-color: #ffb300; box-shadow: 0 2px 0 #c98a00; }
+  .prow .sk { padding: 3px 7px 1px; line-height: 0; }
+  .prow canvas { position: static; width: 34px; height: 34px; }
+  .prow i { font-style: normal; color: #d4691f; margin-right: 3px; }
+  .prow .sk i { position: absolute; right: -3px; top: -4px; margin: 0; width: 16px; height: 16px; line-height: 16px; border-radius: 50%; background: #fff; font-size: 10px; }
+  .prow .lock { background: rgba(255,255,255,.55); }
+  .prow .lock canvas { opacity: .75; }
+  #pMsg { font-size: 13px; font-weight: 800; line-height: 1.4; margin-top: 7px; min-height: 18px; }
+  #title .gh-member .gh-mem-open { background: rgba(255,255,255,.82); padding: 6px 13px; }
+  #title .gh-member .gh-mem-now p { width: fit-content; margin: 0 auto 4px !important; padding: 2px 10px !important; border-radius: 999px; background: rgba(255,255,255,.88); }
+  #title .gh-mem-box { background: rgba(255,255,255,.96); }
+  #title .gh-member.look .gh-mem-open { animation: look .5s 3; }
+  @keyframes look { 50% { transform: scale(1.1); background: #ffe14d; } }
+  #rSup { display: inline-block; margin-bottom: 6px; padding: 3px 12px; border-radius: 999px; background: #f0a63a; color: #fff; font-size: 13px; font-weight: 900; }
+  #rSup[hidden] { display: none; }
+  #toTitle { font-family: inherit; font-size: 13px; font-weight: 700; color: #56607a; background: #fff; padding: 8px 16px; border: 1px solid #d8dce8; border-radius: 999px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -116,10 +142,17 @@
   <p>カーソル（指）の方へ飛ぶ</p>
   <p>物の<span style="color:#ffe14d">スレスレ</span>を通るほど 速く・高得点</p>
   <div class="go">クリック / タップ で投げる</div>
-  <div class="links"><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
+  <div id="sub">
+    <div id="pPlace" class="prow"></div>
+    <div id="pSkin" class="prow"></div>
+    <div id="pMsg" class="out" aria-live="polite"></div>
+    <div class="links"><a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a></div>
+    <div data-gh-member></div>
+  </div>
 </div>
 <div id="result" class="panel">
   <div id="card">
+    <div id="rSup" hidden>★ サポーター</div>
     <div id="rWhat"></div>
     <div id="rLine"></div>
     <div id="rNums">
@@ -132,6 +165,7 @@
     <div id="rBest"></div>
     <div class="btns"><button id="again">もう一回</button><button id="share">X でシェア</button></div>
     <div class="links">
+      <button id="toTitle">場所・ヒコーキをえらぶ</button>
       <a class="more-games" href="https://gunhana.com/">ほかのゲームも遊ぶ</a>
       <a class="author-x" href="https://x.com/gunhana_games" target="_blank" rel="noopener">作者のX</a>
     </div>
@@ -143,7 +177,7 @@
 
 <script src="three.min.js"></script>
 <!-- scenes.js を変えたら、下の ?v= の数字も変える（スマホが古い scenes.js を覚えていると、新しい本体と合わずに止まるため） -->
-<script src="scenes.js?v=20261216b"></script>
+<script src="scenes.js?v=20261221a"></script>
 <script>
 'use strict';
 // ============================================================
@@ -155,13 +189,23 @@ const C = CFG;
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 // 結果カードの上をさわっても、やり直しにならないようにする
 const inCard = (e) => !!(e.target && e.target.closest && e.target.closest('#card'));
-// 小さなリンク（ほかのゲーム・作者のX）を押しても、ゲームが始まらないようにする
-const inLink = (e) => !!(e.target && e.target.closest && e.target.closest('.links'));
+// 小さなリンク（ほかのゲーム・作者のX）や、場所えらび・合言葉の所を押しても、ゲームが始まらないようにする
+const inLink = (e) => !!(e.target && e.target.closest && e.target.closest('#sub, .links'));
 const $ = (id) => document.getElementById(id);
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const chance = (p) => Math.random() < p;
+
+// ---------- 月額メンバーのおまけ（形と動きは member.js） ----------
+const lvl = () => { try { return window.ghMember ? window.ghMember.level() : 0; } catch (e) { return 0; } };
+const hasPlus = () => typeof genYMain === 'function';   // member.js を読めなかった時は、いつもの学校だけで遊べる
+let course = 'school', skin = 'shiro', guest = false;    // いまの場所・ヒコーキの紙・限定のくぐれる所を出すか
+// 前にえらんだ物が、いまの段で使えなければ、いつもの物にもどす（えらんだ事は覚えておく）
+function choose() {
+  const c = store.get('kami-hikoki-place'), k = SKINS.find((x) => x.id === store.get('kami-hikoki-plane')), ok = hasPlus(), l = lvl();
+  course = ok && COURSES[c] && COURSES[c].lv <= l ? c : 'school'; skin = ok && k && k.lv <= l ? k.id : 'shiro'; guest = ok && l >= 1;
+}
 
 // ---------- 描画の準備 ----------
 let renderer;
@@ -176,7 +220,7 @@ const SKY = { classroom: new THREE.Color(0xf3e6c8), hall: new THREE.Color(0xd3e4
 scene.background = SKY.classroom.clone();
 scene.fog = new THREE.Fog(scene.background.getHex(), 12, 75);
 const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 300);
-scene.add(new THREE.HemisphereLight(0xffffff, 0xdccfb8, 1.2));
+const hemi = new THREE.HemisphereLight(0xffffff, 0xdccfb8, 1.2); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xfff1d6, 0.6); sun.position.set(3, 6, 4); scene.add(sun);
 function resize() {
   renderer.setSize(innerWidth, innerHeight);
@@ -222,7 +266,7 @@ let golds = [];
 function placeGolds(sec) {
   let lastZ = 1e9;
   for (const e of sec.ents) {
-    if (e.kind === 'gate' || e.riser || e.jump || e.bounce || !e.cols.length) continue;
+    if (e.kind === 'gate' || e.riser || e.jump || e.bounce || e.upd || !e.cols.length) continue;
     const g = e.g.position;
     if (sec.n === START && sec.z0 - g.z < 22) continue;          // 投げた直後は出さない
     if (lastZ - g.z < C.goldGapZ || !chance(C.goldRate)) continue;
@@ -236,7 +280,7 @@ function placeGolds(sec) {
     let ok = true;
     for (const e2 of sec.ents) {
       if (e2.kind === 'gate' || Math.abs(e2.g.position.z - g.z) > 1.5) continue;
-      if (e2 !== e && (e2.walk || e2.fly || e2.vz)) continue;
+      if (e2 !== e && (e2.walk || e2.fly || e2.vz || e2.upd)) continue;
       for (const c2 of e2.cols) if (cdist(c2, e2.g.position, wx, wy, wz) < C.goldOff - 0.04) { ok = false; break; }
       if (!ok) break;
     }
@@ -401,6 +445,7 @@ function genYard(sec) {
     for (let i = 0; i < n; i++) {
       let k; do { k = pick(['tree', 'tree', 'goal', 'hoop', 'hoop', 'crow', 'crow', 'pole', 'bars', 'ball']); } while (k === last); last = k;
       let px; let tries = 0; do { px = cx + rnd(-halfW + 1.2, halfW - 1.2); } while (used.some((u) => Math.abs(u - px) < 3.4) && ++tries < 9); used.push(px);
+      if (guest && chance(C.guestRate)) { guestThing(sec, px, z); continue; }
       if (k === 'tree') {
         const e = ent(sec, '木', px, 0, z); cyl(e.g, 0x7a5533, 0, 1.3, 0, 0.24, 2.6); sph(e.g, 0x4f9a4a, 0, 3.5, 0, 1.5); sph(e.g, 0x5fae58, 0.6, 3.0, 0.3, 0.9);
         col(e, 0, 1.3, 0, 0.2, 1.3, 0.2, 0.04); col(e, 0, 3.5, 0, 0, 0, 0, 1.45);
@@ -477,11 +522,12 @@ function mkCrow(sec, px, z, cx, halfW) {
 // 1列に 1〜2 個、かぶらない位置に物を置く
 function bigRows(sec, cfg, kinds, make) {
   const cx = sec.cx, gap = Math.max(6, 10 - level * 0.8); let last = '';
-  for (let z = sec.z0 - 10; z > sec.z1 + 14; z -= gap) {
+  for (let z = sec.z0 - (secCount === 0 && cfg.first || 10); z > sec.z1 + 14; z -= gap) {
     const n = chance(0.35 + level * 0.1) ? 2 : 1, used = [];
     for (let i = 0; i < n; i++) {
       let k; do { k = pick(kinds); } while (k === last); last = k;
       let px, tries = 0; do { px = cx + rnd(-cfg.halfW + 1.4, cfg.halfW - 1.4); } while (used.some((u) => Math.abs(u - px) < 3.6) && ++tries < 9); used.push(px);
+      if (guest && chance(C.guestRate)) { guestThing(sec, px, z); continue; }
       make(k, px, z);
     }
   }
@@ -728,18 +774,20 @@ const GEN = { classroom: genClassroom, hall: genHall, yard: genYard, staff: genS
 const START = Math.max(0, +(new URLSearchParams(location.search).get('start') || 0) | 0);   // 確認用：?start=3 で2周目から始まる
 let lastRoom = '', lastBig = '';
 function pickKind() {
+  const ks = COURSES[course].kinds; if (ks) return ks[secCount % ks.length];
   const lap = Math.floor(secCount / 3), slot = secCount % 3;
   if (slot === 1) return 'hall';
   const list = slot === 0 ? ROOMS : BIGS, prev = slot === 0 ? lastRoom : lastBig;
   if (lap < 3) return list[lap];
   let k; do { k = pick(list); } while (k === prev); return k;
 }
+function dropGroup(g) { scene.remove(g); g.traverse((o) => { if (o.isPoints) { o.geometry.dispose(); o.material.dispose(); } else if (o.isInstancedMesh) o.dispose(); }); }
 function addSection(force) {
   const kind = force || pickKind(), cfg = C[kind], slot = secCount % 3;
-  const sec = { kind, cx: nextCx, z0: nextZ, z1: nextZ - cfg.L, halfW: cfg.halfW, H: cfg.H, group: new THREE.Group(), ents: [], n: force ? -1 : secCount, open: kind === 'yard' || kind === 'roof' };
+  const sec = { kind, cx: nextCx, z0: nextZ, z1: nextZ - cfg.L, halfW: cfg.halfW, H: cfg.H, group: new THREE.Group(), ents: [], n: force ? -1 : secCount, open: kind === 'yard' || kind === 'roof' || !!cfg.open };
   sec.label = kind === 'classroom' ? `${Math.min(6, level + 1)}年${1 + Math.floor(Math.random() * 4)}組` : NAMES[kind];
   scene.add(sec.group); sections.push(sec);
-  GEN[kind](sec); placeGolds(sec);
+  GEN[kind](sec); if (cfg.far) packStatic(sec); placeGolds(sec);
   nextZ = sec.z1; nextCx = sec.exitX;
   if (force) return;
   if (slot === 0) lastRoom = kind; else if (slot === 2) lastBig = kind;
@@ -758,15 +806,22 @@ const planeMat = new THREE.MeshLambertMaterial({ color: 0xffffff, side: THREE.Do
     0, 0, -0.36, 0, 0.05, 0.26, 0, -0.09, 0.26,        // まん中の折り目
   ]);
   const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(v, 3)); geo.computeVertexNormals();
+  const uv = new Float32Array(18); for (let i = 0; i < 9; i++) { uv[i * 2] = v[i * 3] / 0.48 + 0.5 + v[i * 3 + 1] * (i > 5 ? 1 : 0); uv[i * 2 + 1] = 1 - (v[i * 3 + 2] + 0.36) / 0.62; } geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));   // 着せかえの絵をはる位置
   plane.add(new THREE.Mesh(geo, planeMat));
   const edge = new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({ color: 0x56607a }));
   plane.add(edge);
 })();
+// 紙の色と絵を、えらんだヒコーキにする（金の折り紙が終わった時も、ここへもどす）
+function wearPaper() {
+  const t = skin === 'shiro' ? null : texOf(skin);
+  if (planeMat.map !== t) { planeMat.map = planeMat.emissiveMap = t; planeMat.needsUpdate = true; }
+  planeMat.color.set(0xffffff); planeMat.emissive.set(t ? 0x808080 : 0x555555);
+}
 // ちぎれた紙（ぶつかった時）
 const bits = [];
 function spawnBits(x, y, z) {
   for (let i = 0; i < 14; i++) {
-    const m = box(scene, 0xffffff, x, y, z, rnd(0.04, 0.1), 0.01, rnd(0.04, 0.1), true);
+    const m = box(scene, SKINS.find((k) => k.id === skin).bit || 0xffffff, x, y, z, rnd(0.04, 0.1), 0.01, rnd(0.04, 0.1), true);
     bits.push({ m, vx: rnd(-2.5, 2.5), vy: rnd(1, 4), vz: rnd(0.5, 4), t: rnd(0.7, 1.2) });
   }
 }
@@ -778,26 +833,29 @@ const P = { x: 0, y: 1.6, z: 0, vx: 0, vy: 0 };
 let sens = (() => { const v = store.get('kami-hikoki-sens'), n = v === null ? C.sensDefault : +v; return n >= 0 && n < C.sens.length ? Math.floor(n) : C.sensDefault; })();
 const input = { ax: 0, ay: 0, mx: 0, my: 0, hasMouse: false, touch: null, keys: {}, bot: false };
 let slow = 0, freeze = 0, fovKick = 0, shake = 0, flashA = 0, tGlobal = 0, hintT = 0;
-let best = +(store.get('kami-hikoki-best') || 0);
+let best = 0;   // いまの場所の自己ベスト（場所ごとに別々に覚える）
 
 function resetWorld() {
-  for (const s of sections) scene.remove(s.group);
+  for (const s of sections) dropGroup(s.group);
   for (const b of bits) scene.remove(b.m); bits.length = 0;
+  choose(); best = +(store.get(COURSES[course].key) || 0);
   sections = []; ents = []; golds = []; nextZ = 5; nextCx = 0; secCount = START; level = Math.floor(START / 3); lastRoom = ''; lastBig = '';
   addSection(); addSection();
   Object.assign(P, { x: 0, y: 1.75, z: 0, vx: 0, vy: 0 });
   Object.assign(S, { score: 0, dist: 0, combo: 0, comboT: 0, maxCombo: 0, nears: 0, boost: 0, t: 0, curSec: null, hitName: '', crashT: 0, golds: 0, goldT: 0, passes: 0, secret: 0, pendingSecret: null });
   whiteA = 0;
-  planeMat.color.set(0xffffff); planeMat.emissive.set(0x555555); voiceT = -9;
+  wearPaper(); voiceT = -9;
   plane.rotation.set(0, 0, 0); plane.position.set(P.x, P.y, P.z);
   camera.position.set(0, 2.3, 2.6); camPos.set(0, 2.3, 2.6);
   scene.background.copy(SKY[sections[0].kind]); scene.fog.color.copy(scene.background);
 }
 const camPos = new THREE.Vector3(0, 2.3, 2.6);
 
+const HINT = $('hint').innerHTML;
 function start() {
   if (S.state === 'play') return;
   resetWorld();
+  $('hint').innerHTML = COURSES[course].hint ? COURSES[course].hint.join('<br>') : HINT;
   S.state = 'play'; $('title').style.display = 'none'; $('result').style.display = 'none'; $('hud').style.display = 'block';
   $('hint').style.opacity = 1; hintT = 4.5;
   audioInit(); sfx.throw();
@@ -823,7 +881,7 @@ let whiteA = 0;
 function enterSecret(sec) {
   S.pendingSecret = null;
   const dead = sections.splice(sections.indexOf(sec) + 1);
-  for (const s of dead) scene.remove(s.group);
+  for (const s of dead) dropGroup(s.group);
   ents = ents.filter((e) => !dead.includes(e.sec)); golds = golds.filter((gd) => !dead.includes(gd.sec));
   const px = clamp(P.x, sec.cx - sec.halfW + 1, sec.cx + sec.halfW - 1);
   nextZ = sec.z1; nextCx = px; secCount = sec.n + 1; level = sec.lv; lastBig = sec.kind;   // 消した分の「順番・むずかしさ」を巻きもどす
@@ -894,8 +952,9 @@ function advance(ds) {
     }
     if (e.ring && z0 > gz && P.z <= gz) {
       const d = Math.hypot(P.x - g.x - e.ring.x, P.y - g.y - e.ring.y);
-      if (d < e.ring.r - 0.07 - C.hitH) { e.ringDone = true; nearMiss(e, 0, true); }
-      else if (d < e.ring.r + 0.07 + C.hitW) { P.z = gz + 0.1; crash(e, 'フラフープ'); return true; }
+      const w = e.ring.w || 0.07;
+      if (d < e.ring.r - w - C.hitH) { e.ringDone = true; nearMiss(e, 0, true, e.ring.label, e.ring.pts); }
+      else if (d < e.ring.r + w + C.hitW) { P.z = gz + 0.1; crash(e, e.ring.name || 'フラフープ'); return true; }
     }
     // 光っているすき間をくぐったか（ヒコーキの大きさのぶん、内側だけ数える）
     if (e.gaps && !e.gapDone && P.z <= gz) {
@@ -923,6 +982,7 @@ function updateEnts(dt) {
     const g = e.g.position, dz = P.z - g.z;
     if (dz > 90 || dz < -6) continue;
     if (e.vz) g.z += e.vz * dt;
+    if (e.upd) e.upd(dt, dz);
     if (e.walk) { g.x = e.walk.c + Math.sin(tGlobal * e.walk.sp + e.walk.ph) * e.walk.a; }
     if (e.fly) { g.x = clamp(e.fly.c + Math.sin(tGlobal * e.fly.sp + e.fly.ph) * e.fly.a, e.fly.lim[0], e.fly.lim[1]); const f = Math.sin(tGlobal * 14) * 0.6; if (e.wl) { e.wl.rotation.z = f; e.wr.rotation.z = -f; } }
     if (e.jump) { g.y = Math.abs(Math.sin(tGlobal * e.jump.sp + e.jump.ph)) * e.jump.h; }
@@ -985,14 +1045,14 @@ function update(dtReal) {
     for (let i = 0; i < n; i++) if (advance(total / n)) break;
     if (S.pendingSecret && S.state === 'play') enterSecret(S.pendingSecret);
     S.dist = -P.z; S.score += S.speed * dt * mult() * gm();
-    if (S.goldT > 0) { S.goldT -= dt; if (S.goldT <= 0) { planeMat.color.set(0xffffff); planeMat.emissive.set(0x555555); } }
+    if (S.goldT > 0) { S.goldT -= dt; if (S.goldT <= 0) wearPaper(); }
     for (const gd of golds) if (!gd.got) { gd.m.rotation.z += dtReal * 4; const k = 1 + Math.sin(tGlobal * 7) * 0.12; gd.m.scale.set(k, k, 1); }
     if (S.state === 'play') {
       plane.position.set(P.x, P.y, P.z);
       plane.rotation.set(P.vy * 0.07, -P.vx * 0.03, -P.vx * 0.1 + Math.sin(tGlobal * 3) * 0.03);
     } else plane.position.set(P.x, P.y, P.z);
     while (nextZ > P.z - 170) addSection();
-    while (sections.length && sections[0].z1 > P.z + 25) { const s = sections.shift(); scene.remove(s.group); ents = ents.filter((e) => e.sec !== s); golds = golds.filter((gd) => gd.sec !== s); }
+    while (sections.length && sections[0].z1 > P.z + 25) { const s = sections.shift(); dropGroup(s.group); ents = ents.filter((e) => e.sec !== s); golds = golds.filter((gd) => gd.sec !== s); }
     if (hintT > 0) { hintT -= dtReal; if (hintT <= 0) $('hint').style.opacity = 0; }
   } else if (S.state === 'crash' || S.state === 'result') {
     S.crashT += dtReal; updateEnts(dt * 0.15);
@@ -1034,7 +1094,8 @@ function update(dtReal) {
   $('flash').style.opacity = flashA;
   // 空（霧）の色を場所に合わせる
   const sky = SKY[sec.kind]; scene.background.lerp(sky, Math.min(1, dtReal * 3)); scene.fog.color.copy(scene.background);
-  scene.fog.far = sec.open || sec.kind === 'gym' ? 110 : 75;
+  scene.fog.far = C[sec.kind].far || (sec.open || sec.kind === 'gym' ? 110 : 75);
+  if (hasPlus()) nightTick(dtReal, sec.kind);   // 夜のあかりと花火
 
   if (S.state === 'play') {
     $('score').firstChild.nodeValue = Math.floor(S.score); $('dist').textContent = Math.floor(S.dist) + 'm';
@@ -1055,11 +1116,50 @@ function showResult() {
   $('rWhat').innerHTML = `<em>${S.hitName}</em>${th.v}`;
   $('rLine').textContent = pick(th.lines);
   $('rScore').textContent = sc; $('rDist').textContent = d + 'm'; $('rNear').textContent = S.nears; $('rCombo').textContent = S.maxCombo;
-  $('rRank').innerHTML = '称号：' + RANKS.find((r) => d >= r[0])[1] + (S.secret ? '<br>裏ステージ発見！' : '');
-  if (sc > best) { best = sc; store.set('kami-hikoki-best', best); $('rBest').textContent = '自己ベスト更新！'; sfx.best(); }
+  $('rRank').innerHTML = '称号：' + (RANKS_PLUS[course] || RANKS).find((r) => d >= r[0])[1] + (S.secret ? '<br>裏ステージ発見！' : '');
+  if (sc > best) { best = sc; store.set(COURSES[course].key, best); $('rBest').textContent = '自己ベスト更新！'; sfx.best(); }
   else $('rBest').textContent = '自己ベスト ' + best + '点';
-  $('hud').style.display = 'none'; $('result').style.display = 'flex';
+  $('rSup').hidden = lvl() < 1; $('toTitle').before($('sens'));
+  $('hud').style.display = 'none'; $('result').style.display = 'flex'; $('result').scrollTop = 0; fitCard();
 }
+// おまけの表が付くとカードが高くなり、刺さった所がかくれる。応援ボタンまでが見える高さから出して、表は下へスクロールして見る
+function fitCard() {
+  const r = $('result'), c = $('card'), b = c.querySelector('.gh-sup-btns'); r.style.paddingTop = '';
+  if (b) r.style.paddingTop = Math.max(16, innerHeight * 0.97 - (b.offsetTop + b.offsetHeight - c.offsetTop) - 14) + 'px';
+}
+addEventListener('resize', () => { if (S.state === 'result') fitCard(); });
+
+// ---------- 場所・ヒコーキえらび（最初の画面） ----------
+const PLACE_KEY = 'kami-hikoki-place', PLANE_KEY = 'kami-hikoki-plane';
+function drawPicks() {
+  if (!hasPlus()) return;
+  const l = lvl(), mk = (row, on, lv, name, html, cls, key, id) => {
+    const b = document.createElement('button'), lock = lv > l; b.type = 'button'; b.className = cls + (on ? ' on' : '') + (lock ? ' lock' : ''); b.innerHTML = (lv ? '<i>★</i>' : '') + html;
+    b.setAttribute('aria-label', name + (lock ? '（月額メンバー限定）' : '')); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.onclick = (e) => {
+      if (fakeMouse()) input.hasMouse = false;
+      if (lv > lvl()) {   // 鍵つき：限定だと知らせて、合言葉の入口を目立たせる
+        $('pMsg').innerHTML = name + ' は、月額メンバー限定です'; const m = document.querySelector('[data-gh-member]'); m.classList.remove('look'); void m.offsetWidth; m.classList.add('look'); if (m.scrollIntoView) m.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); b.blur(); return;
+      }
+      store.set(key, id); resetWorld(); S.curSec = sections[0]; drawPicks(); if (key === PLANE_KEY) $('pMsg').textContent = name;
+    };
+    $(row).appendChild(b); return b;
+  };
+  $('pPlace').textContent = ''; $('pSkin').textContent = ''; $('pMsg').textContent = '';
+  for (const id in COURSES) mk('pPlace', id === course, COURSES[id].lv, COURSES[id].name, COURSES[id].name, 'pl', PLACE_KEY, id);
+  for (const k of SKINS) mk('pSkin', k.id === skin, k.lv, k.name, '', 'sk', PLANE_KEY, k.id).appendChild(planeIcon(k.id));
+}
+function toTitle() {
+  $('mute').before($('sens'));
+  resetWorld(); S.state = 'title'; S.boost = 0; S.curSec = sections[0]; $('result').style.display = 'none'; $('title').style.display = 'flex'; $('title').scrollTop = 0; drawPicks();
+}
+$('toTitle').onclick = () => { if (fakeMouse()) input.hasMouse = false; toTitle(); };
+// 合言葉が通った・期限が切れた時は、読み込み直さずに切りかえる（遊んでいる途中なら、次に投げる時から）
+addEventListener('gh-member', () => {
+  if (S.state === 'result') $('rSup').hidden = lvl() < 1;
+  if (S.state !== 'title') return;
+  const c = course, k = skin; choose(); if (c !== course || k !== skin) { resetWorld(); S.curSec = sections[0]; } drawPicks();
+});
 
 // ---------- 操作 ----------
 const cv = renderer.domElement;
@@ -1079,7 +1179,8 @@ addEventListener('touchstart', (e) => {
   const s = $('stick'); s.style.display = 'block'; s.style.left = t.clientX + 'px'; s.style.top = t.clientY + 'px'; s.firstChild.style.transform = '';
 }, { passive: false });
 addEventListener('touchmove', (e) => {
-  e.preventDefault(); if (!input.touch) return;
+  if (!input.touch) { if (S.state === 'play' || S.state === 'crash') e.preventDefault(); return; }   // 最初の画面・結果のカードは、指でスクロールできる
+  e.preventDefault();
   for (const t of e.changedTouches) if (t.identifier === input.touch.id) {
     input.touch.dx = t.clientX - input.touch.x0; input.touch.dy = t.clientY - input.touch.y0;
     const l = Math.hypot(input.touch.dx, input.touch.dy), m = Math.min(1, 40 / (l || 1));
@@ -1094,7 +1195,7 @@ addEventListener('keyup', (e) => { input.keys[e.key] = false; });
 $('again').onclick = () => { if (fakeMouse()) input.hasMouse = false; start(); };
 $('share').onclick = () => {
   const th = THINGS[S.hitName] || THING_DEFAULT;
-  const text = `紙ヒコーキが「${S.hitName}」${th.v}…\n${Math.floor(S.score)}点（${Math.floor(S.dist)}m・スレスレ${S.nears}回）${S.secret ? '\n裏ステージ「校長室」を見つけた' : ''}\n#すれすれ紙ヒコーキ`;
+  const text = `紙ヒコーキが「${S.hitName}」${th.v}…\n${COURSES[course].kinds ? COURSES[course].name + 'で ' : ''}${Math.floor(S.score)}点（${Math.floor(S.dist)}m・スレスレ${S.nears}回）${S.secret ? '\n裏ステージ「校長室」を見つけた' : ''}\n#すれすれ紙ヒコーキ`;
   open('https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(SHARE_URL), '_blank');
 };
 
@@ -1152,7 +1253,7 @@ function audioTick(dt) {
   beatT -= dt;
   if (beatT <= 0) {
     const bpm = 118 + (S.speed - C.speed0) * 4; beatT += 30 / bpm;
-    const i = beatN++ % 8; tone(BASS[i], 0.14, 'triangle', 0.13); if (LEAD[i]) tone(LEAD[i], 0.09, 'square', 0.035);
+    const cs = COURSES[course], ba = cs.bass || BASS, le = cs.lead || LEAD, i = beatN++ % 8, j = (beatN - 1) % ba.length; tone(ba[j], 0.14, 'triangle', 0.13); if (le[j]) tone(le[j], 0.09, 'square', 0.035);
     if (i % 2 === 1) noise(0.03, 6000, 0.05, 'highpass');
   }
 }
@@ -1164,8 +1265,12 @@ function setSens() { $('sens').textContent = '感度 ' + C.sens[sens].name; }
 $('sens').onclick = (e) => { e.stopPropagation(); sens = (sens + 1) % C.sens.length; store.set('kami-hikoki-sens', sens); setSens(); };
 setSens();
 
+</script>
+<script src="member.js?v=20261221a"></script>
+<script>
+'use strict';
 // ---------- はじまり ----------
-resetWorld(); S.curSec = sections[0];
+resetWorld(); S.curSec = sections[0]; drawPicks();
 try { renderer.compile(scene, camera); } catch (e) {}   // 遊び始めに引っかからないよう、先に描画の準備をすませる
 let lastT = performance.now(), frmN = 0, frmSum = 0;
 function loop(now) {
@@ -1242,6 +1347,13 @@ window.DBG = { S, P, input, update, get ents() { return ents; }, get golds() { r
 })();
 </script>
 <!-- アクセス解析ここまで -->
+<script>
+window.GH_PERKS = [
+  ["月550円", ["ヒコーキの着せかえ 4つ（新聞紙・折り紙の金・テストの答案・ノートの切れはし）", "限定のくぐれる所 3つ（ゆれるタイヤ・虫取りあみ・わたあめの輪）", "結果に「★ サポーター」の印"]],
+  ["月1,100円", ["月550円のおまけを全部", "＋ 夜の遊園地（動く観覧車やメリーゴーランドのすき間をぬける）", "＋ 商店街（のれん・ちょうちん・自転車の間を低く飛ぶ）"]],
+  ["月3,300円", ["月1,100円と月550円のおまけを全部", "＋ 月に1つ、場所やぶつかる物をリクエスト"]],
+];
+</script>
 <script src="https://gunhana.com/gunhana-support.js" defer></script>
 </body>
 </html>
